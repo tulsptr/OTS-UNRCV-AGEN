@@ -111,6 +111,8 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    button, a, input, select, textarea { touch-action: manipulation; }
+
     /* Shared Buttons & Inputs */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -208,8 +210,9 @@
 
     /* ==================== APP SHELL (REFERENSI HALE MINIMALIST SAGE-TEAL) ==================== */
     .app-layout {
-      display: grid; grid-template-columns: 236px 1fr; min-height: 100vh;
+      display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; width: 100%; max-width: 100vw;
     }
+    .app-layout > * { min-width: 0; }
     .sidebar {
       background: var(--bg-canvas); padding: 22px 14px 20px 18px;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -246,7 +249,7 @@
 
     /* Main Workspace */
     .main-content {
-      padding: 20px 24px 86px; max-width: 1340px; width: 100%;
+      padding: 20px 24px 86px; max-width: 1340px; width: 100%; min-width: 0;
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
@@ -305,15 +308,16 @@
 
     /* Bento Grid Cards */
     .bento-2col {
-      display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 16px;
+      display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px;
     }
     .bento-2col-rev {
-      display: grid; grid-template-columns: 1fr 1.55fr; gap: 16px; margin-bottom: 16px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 16px; margin-bottom: 16px;
     }
+    .bento-2col > *, .bento-2col-rev > *, .kpi-strip > * { min-width: 0; max-width: 100%; }
     .card {
       background: var(--bg-surface); border-radius: 22px; padding: 20px;
       border: 1px solid rgba(220, 230, 226, 0.85); box-shadow: var(--shadow-card);
-      margin-bottom: 16px;
+      margin-bottom: 16px; min-width: 0; max-width: 100%;
     }
     .bento-2col .card, .bento-2col-rev .card { margin-bottom: 0; }
     .card-head {
@@ -390,7 +394,11 @@
     .tm-lbl { font-size: 12px; font-weight: 700; opacity: 0.88; }
 
     /* Tables & Badges */
-    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-wrap {
+      display: block; width: 100%; max-width: 100%;
+      overflow-x: auto; overflow-y: visible;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th {
       text-align: left; padding: 10px 11px; background: var(--bg-soft); color: var(--ink-700);
@@ -465,15 +473,16 @@
     .mobile-bottom-nav {
       display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 900;
       background: #fff; border-top: 1px solid var(--border);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      justify-content: space-around; align-items: center;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-between; align-items: center; gap: 2px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
       box-shadow: 0 -4px 18px rgba(17, 55, 52, 0.08);
     }
     .mob-nav-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       border: none; background: transparent; color: var(--ink-500);
-      font-family: var(--font); font-size: 10.5px; font-weight: 700; cursor: pointer;
-      padding: 5px 8px; border-radius: 12px;
+      font-family: var(--font); font-size: 10px; font-weight: 700; cursor: pointer;
+      padding: 6px 7px; border-radius: 12px; min-width: 48px; flex: 1 0 auto;
     }
     .mob-nav-btn.active { background: var(--sage-100); color: var(--pine-900); }
 
@@ -500,23 +509,41 @@
       .login-card { padding: 20px 18px; border-radius: 22px; }
       .tree-row-acc-indent { padding-left: 14px !important; }
       .tree-row-resi td { padding: 8px 10px 12px 14px !important; }
-      .app-layout { grid-template-columns: 1fr; }
+      .app-layout { grid-template-columns: minmax(0, 1fr); }
       .sidebar { display: none; }
       .mobile-bottom-nav { display: flex; }
-      .main-content { padding: 14px 12px 84px; }
-      .bento-2col, .bento-2col-rev { grid-template-columns: 1fr; }
-      .kpi-strip { grid-template-columns: 1fr 1fr; gap: 10px; }
+      #mob-top-logo { display: inline-flex !important; }
+      .main-content { padding: 12px 10px 88px; max-width: 100vw; }
+      .topbar { gap: 10px; margin-bottom: 12px; }
+      .page-heading { width: 100%; align-items: center; gap: 8px; }
+      .page-heading h1 { font-size: 19px; }
+      .report-stamp { font-size: 11px; padding: 4px 9px; }
+      .topbar-right { width: 100%; gap: 6px; justify-content: space-between; }
+      .user-chip { flex: 1; min-width: 0; padding: 4px 10px 4px 5px; }
+      .user-chip > div { min-width: 0; overflow: hidden; }
+      #hdr-user-name, #hdr-user-role { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .period-filter-bar { padding: 10px; gap: 8px; }
+      .period-filter-bar .form-select,
+      .period-filter-bar .form-input { flex: 1 1 130px; min-width: 0; width: 100%; font-size: 12px; }
+      .alert-banner { padding: 12px 13px; border-radius: 16px; gap: 10px; }
+      .card { padding: 15px 13px; border-radius: 18px; }
+      .bento-2col, .bento-2col-rev { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .kpi-strip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
       .kpi-stat {
-        background: #fff; border: 1px solid var(--border); border-radius: 18px;
-        padding: 13px 14px !important;
+        background: #fff; border: 1px solid var(--border); border-radius: 16px;
+        padding: 12px !important; border-right: 1px solid var(--border);
       }
-      .kpi-stat-val { font-size: 28px; }
+      .kpi-stat-val { font-size: 25px; }
+      .modal-backdrop { padding: 10px; align-items: flex-end; }
+      .modal-card { max-height: 88dvh; padding: 16px 14px; border-radius: 22px 22px 18px 18px; }
     }
     @media (max-width: 540px) {
       .detail-grid { grid-template-columns: 1fr; }
       .hub-bento-grid { grid-template-columns: 1fr; }
-      .bar-chart-wrap { gap: 4px; }
-      .bar-pill { font-size: 11px; }
+      .bar-chart-wrap { gap: 4px; height: 155px; }
+      .bar-pill { font-size: 10.5px; border-radius: 9px; padding-bottom: 5px; }
+      .bar-lbl { font-size: 10px; }
+      .treemap-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1227,6 +1254,9 @@
     <button type="button" class="mob-nav-btn" data-mobnav="logs" onclick="switchSection('logs')">
       <i data-lucide="message-square-check" style="width:18px;height:18px;"></i> Log
     </button>
+    <button type="button" class="mob-nav-btn hidden" id="mob-nav-unmapped" data-mobnav="unmapped" onclick="switchSection('unmapped')">
+      <i data-lucide="alert-triangle" style="width:18px;height:18px;"></i> Baru
+    </button>
     <button type="button" class="mob-nav-btn hidden" id="mob-nav-settings" data-mobnav="settings" onclick="switchSection('settings')">
       <i data-lucide="settings" style="width:18px;height:18px;"></i> Set
     </button>
@@ -1275,16 +1305,26 @@
       <div id="wa-awb-preview" style="max-height:100px;overflow-y:auto;padding:10px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--border);font-size:12px;margin-bottom:12px;"></div>
 
       <form onsubmit="handleSubmitWaConfirmation(event)">
-        <div style="margin-bottom:14px;">
+        <div style="margin-bottom:12px;">
           <label class="form-label" for="wa-keterangan-input">Tambahkan keterangan darimu...</label>
-          <textarea id="wa-keterangan-input" class="form-textarea" rows="3"
+          <textarea id="wa-keterangan-input" class="form-textarea" rows="3" oninput="refreshWaDirectLink()"
             placeholder="Contoh: Paket sudah di-pickup kurir kemarin sore jam 16.30 / Paket masih di gerai menunggu pickup..."></textarea>
         </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="closeWaModal()">Batal</button>
-          <button type="submit" class="btn btn-wa">
-            <i data-lucide="message-circle" style="width:16px;height:16px;"></i> Catat &amp; Kirim ke WhatsApp
-          </button>
+        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyWaPreviewText()">
+              <i data-lucide="copy" style="width:13px;height:13px;"></i> Salin Teks
+            </button>
+            <a id="wa-direct-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm hidden" onclick="logWaInBackgroundOnDirectClick()">
+              Buka WA Langsung ↗
+            </a>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeWaModal()">Batal</button>
+            <button type="submit" class="btn btn-wa">
+              <i data-lucide="message-circle" style="width:16px;height:16px;"></i> Catat &amp; Buka WhatsApp
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -1556,6 +1596,7 @@
       var isStaff = role !== 'MITRA';
 
       document.getElementById('nav-btn-unmapped').classList.toggle('hidden', !isStaff);
+      document.getElementById('mob-nav-unmapped').classList.toggle('hidden', !isStaff);
       document.getElementById('nav-btn-settings').classList.toggle('hidden', !isSuper);
       document.getElementById('mob-nav-settings').classList.toggle('hidden', !isSuper);
       document.getElementById('btn-top-sync').classList.toggle('hidden', !isSuper);
@@ -2840,6 +2881,7 @@
       var first = items[0];
       var hubName = first.hub_operasional || '-';
       var contacts = (App.data.hub_contacts_map && App.data.hub_contacts_map[hubName]) ? App.data.hub_contacts_map[hubName].slice() : [];
+      var usedFallbackAll = false;
       if (!contacts.length && first.wa_admin_operasional) {
         contacts.push({
           nama_pic: first.admin_operasional || 'Admin Operasional',
@@ -2849,6 +2891,11 @@
           shift_catatan: ''
         });
       }
+      if (!contacts.length && App.data.all_active_contacts && App.data.all_active_contacts.length) {
+        contacts = App.data.all_active_contacts.slice();
+        usedFallbackAll = true;
+      }
+      App.waModalItems = items;
       App.waModalContacts = contacts;
       App.waSelectedContactIdx = 0;
 
@@ -2856,9 +2903,11 @@
         items.length === 1 ? ('Konfirmasi Satuan: ' + first.awb) : ('Konfirmasi Massal (' + items.length + ' Resi OTS)');
       document.getElementById('wa-target-hub').textContent = hubName;
       document.getElementById('wa-target-count').textContent = items.length;
-      document.getElementById('wa-pic-picker-label').textContent = contacts.length > 1
-        ? ('Pilih Nama Admin Operasional / CS Tujuan (' + contacts.length + ' PIC tersedia):')
-        : 'Admin Operasional / CS Tujuan:';
+      document.getElementById('wa-pic-picker-label').textContent = usedFallbackAll
+        ? ('Hub ini belum punya PIC khusus — pilih PIC Admin OPR / CS aktif tujuan (' + contacts.length + ' tersedia):')
+        : (contacts.length > 1
+          ? ('Pilih Nama Admin Operasional / CS Tujuan (' + contacts.length + ' PIC tersedia):')
+          : 'Admin Operasional / CS Tujuan:');
 
       renderWaPicPicker();
 
@@ -2867,6 +2916,7 @@
       }).join('');
 
       document.getElementById('wa-keterangan-input').value = '';
+      refreshWaDirectLink();
       document.getElementById('modal-wa').classList.remove('hidden');
       refreshIcons();
     }
@@ -2874,13 +2924,129 @@
     function selectWaContact(idx) {
       App.waSelectedContactIdx = idx;
       renderWaPicPicker();
+      refreshWaDirectLink();
+    }
+
+    function buildClientWaUrlAndText() {
+      var chosen = (App.waModalContacts || [])[App.waSelectedContactIdx] || null;
+      var items = App.waModalItems || [];
+      if (!chosen || !chosen.no_wa || !items.length) return null;
+      var first = items[0];
+      var ket = (document.getElementById('wa-keterangan-input') ? document.getElementById('wa-keterangan-input').value.trim() : '')
+        || 'Mohon bantu kroscek status receiving paket di gudang outbound.';
+      var adminOps = chosen.nama_pic + (chosen.jabatan ? (' (' + chosen.jabatan + ')') : '');
+      var hubOps = first.hub_operasional || '-';
+      var namaParent = first.nama_parent_id || (App.user ? App.user.nama_lengkap : '-');
+      var parentId = first.parent_id || (App.user ? App.user.parent_id : '-');
+      var tpls = (App.data && App.data.wa_templates) || {};
+      var waText = '';
+
+      if (items.length === 1) {
+        var tplS = tpls.satuan || 'Halo *{{admin_ops}}* ({{hub}}),\nSaya dari Mitra *{{nama_parent}}* (Parent ID: {{parent_id}}).\nMohon bantu kroscek resi Un-Receiving / OTS berikut:\n• AWB: *{{awb}}*\n• Tgl Entry: {{tgl_entry}} ({{h_plus}})\n• Penerima: {{consignee}} ({{dest}})\n• Keterangan Agen: {{keterangan}}\n\nTerima kasih.';
+        waText = tplS
+          .replace(/\{\{admin_ops\}\}/g, adminOps)
+          .replace(/\{\{hub\}\}/g, hubOps)
+          .replace(/\{\{nama_parent\}\}/g, namaParent)
+          .replace(/\{\{parent_id\}\}/g, parentId)
+          .replace(/\{\{awb\}\}/g, first.awb)
+          .replace(/\{\{tgl_entry\}\}/g, first.tgl_entry || '-')
+          .replace(/\{\{h_plus\}\}/g, first.h_plus_label || 'H+0')
+          .replace(/\{\{consignee\}\}/g, first.consignee_name || '-')
+          .replace(/\{\{dest\}\}/g, first.dest || '-')
+          .replace(/\{\{keterangan\}\}/g, ket);
+      } else {
+        var listLines = items.slice(0, 35).map(function(it, idx) {
+          return (idx + 1) + '. *' + it.awb + '* (Entry: ' + (it.tgl_entry || '-') + ' • ' + (it.h_plus_label || 'H+0') + ' • ' + (it.dest || '-') + ')';
+        });
+        if (items.length > 35) listLines.push('... dan ' + (items.length - 35) + ' resi lainnya.');
+        var tplM = tpls.massal || 'Halo *{{admin_ops}}* ({{hub}}),\nSaya dari Mitra *{{nama_parent}}* (Parent ID: {{parent_id}}).\nMohon bantu kroscek *{{total_resi}} resi* Un-Receiving / OTS berikut:\n{{daftar_resi}}\n\nKeterangan Agen: {{keterangan}}\n\nTerima kasih.';
+        waText = tplM
+          .replace(/\{\{admin_ops\}\}/g, adminOps)
+          .replace(/\{\{hub\}\}/g, hubOps)
+          .replace(/\{\{nama_parent\}\}/g, namaParent)
+          .replace(/\{\{parent_id\}\}/g, parentId)
+          .replace(/\{\{total_resi\}\}/g, String(items.length))
+          .replace(/\{\{daftar_resi\}\}/g, listLines.join('\n'))
+          .replace(/\{\{keterangan\}\}/g, ket);
+      }
+
+      var cleanDigits = String(chosen.no_wa || '').replace(/[^0-9]/g, '');
+      if (cleanDigits.indexOf('0') === 0) cleanDigits = '62' + cleanDigits.slice(1);
+      var waUrl = 'https://wa.me/' + cleanDigits + '?text=' + encodeURIComponent(waText);
+      return { chosen: chosen, ket: ket, waText: waText, waUrl: waUrl };
+    }
+
+    function refreshWaDirectLink() {
+      var anchor = document.getElementById('wa-direct-anchor');
+      if (!anchor) return;
+      var built = buildClientWaUrlAndText();
+      if (built && built.waUrl) {
+        anchor.href = built.waUrl;
+        anchor.classList.remove('hidden');
+      } else {
+        anchor.href = '#';
+        anchor.classList.add('hidden');
+      }
+    }
+
+    function copyWaPreviewText() {
+      var built = buildClientWaUrlAndText();
+      if (!built) { showToast('Pilih tujuan PIC terlebih dahulu.', 'error'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(built.waText).then(function() {
+          showToast('Teks pesan WA berhasil disalin!', 'success');
+        }).catch(function() {
+          showToast('Gagal menyalin otomatis, silakan buka langsung WhatsApp.', 'info');
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = built.waText;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Teks pesan WA berhasil disalin!', 'success'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    function openExternalWaSync(url) {
+      try {
+        var w = window.open(url, '_blank', 'noopener,noreferrer');
+        if (w) return true;
+      } catch (e) {}
+      try {
+        var a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return true;
+      } catch (e2) {
+        return false;
+      }
+    }
+
+    function logWaInBackgroundOnDirectClick() {
+      var built = buildClientWaUrlAndText();
+      if (!built || !App.waPendingAwbs.length) return;
+      callServer('logWaConfirmation', App.token, {
+        awbs: App.waPendingAwbs,
+        keterangan: built.ket,
+        selected_wa: built.chosen.no_wa,
+        selected_name: built.chosen.nama_pic
+      }).then(function(res) {
+        closeWaModal();
+        showToast('Konfirmasi WA ke ' + built.chosen.nama_pic + ' tercatat (' + res.confirmed_count + ' resi)!', 'success');
+        loadDashboard(true);
+      }).catch(function() {});
     }
 
     function renderWaPicPicker() {
       var wrap = document.getElementById('wa-pic-picker');
       var list = App.waModalContacts || [];
       if (!list.length) {
-        wrap.innerHTML = '<div style="padding:10px;border-radius:12px;background:var(--danger-soft);color:#991B1B;font-size:12px;font-weight:700;">Belum ada kontak WA Admin OPR / CS terdaftar untuk Hub ini. Hubungi Super Admin.</div>';
+        wrap.innerHTML = '<div style="padding:10px;border-radius:12px;background:var(--danger-soft);color:#991B1B;font-size:12px;font-weight:700;">Belum ada kontak WA Admin OPR / CS terdaftar. Tambahkan di Super Admin → Settings → Kontak Hub (OPR/CS).</div>';
         return;
       }
       wrap.innerHTML = list.map(function(c, idx) {
@@ -2892,7 +3058,7 @@
           '    <strong style="font-size:13.5px;">' + escapeHtml(c.nama_pic) + '</strong>' +
           '    <span class="badge ' + roleBadge + '">' + escapeHtml(c.jabatan || 'Admin OPR') + '</span>' +
           '  </div>' +
-          '  <div class="pic-sub tabular-nums">' + escapeHtml(c.wa_display || c.no_wa) + (c.shift_catatan ? (' • ' + escapeHtml(c.shift_catatan)) : '') + '</div>' +
+          '  <div class="pic-sub tabular-nums">' + escapeHtml(c.wa_display || c.no_wa) + (c.hub_operasional ? (' • ' + escapeHtml(c.hub_operasional)) : '') + (c.shift_catatan ? (' • ' + escapeHtml(c.shift_catatan)) : '') + '</div>' +
           '</div>' +
           '<span class="badge ' + (active ? 'badge-lime' : 'badge-sage') + '">' + (active ? '✓ Dipilih' : 'Pilih') + '</span>' +
           '</button>';
@@ -2906,27 +3072,27 @@
     async function handleSubmitWaConfirmation(ev) {
       ev.preventDefault();
       if (!App.waPendingAwbs.length) return;
-      var chosen = (App.waModalContacts || [])[App.waSelectedContactIdx] || null;
-      if (!chosen || !chosen.no_wa) {
+      var built = buildClientWaUrlAndText();
+      if (!built) {
         showToast('Pilih tujuan Admin Operasional / CS terlebih dahulu.', 'error');
         return;
       }
-      var ket = document.getElementById('wa-keterangan-input').value.trim();
-      showLoader('Mencatat log konfirmasi & menyiapkan WhatsApp...');
+      // WAJIB SINKRON SEBELUM AWAIT agar TIDAK DIBLOKIR popup blocker Safari iOS / Chrome Mobile / Desktop!
+      openExternalWaSync(built.waUrl);
+      closeWaModal();
+      showToast('Membuka WhatsApp ke ' + built.chosen.nama_pic + ' & mencatat log...', 'info');
+
       try {
         var res = await callServer('logWaConfirmation', App.token, {
           awbs: App.waPendingAwbs,
-          keterangan: ket,
-          selected_wa: chosen.no_wa,
-          selected_name: chosen.nama_pic
+          keterangan: built.ket,
+          selected_wa: built.chosen.no_wa,
+          selected_name: built.chosen.nama_pic
         });
-        closeWaModal();
-        showToast('Konfirmasi WA ke ' + chosen.nama_pic + ' tercatat (' + res.confirmed_count + ' resi)!', 'success');
-        if (res.wa_url) window.open(res.wa_url, '_blank', 'noopener,noreferrer');
-        await loadDashboard(false);
+        showToast('Konfirmasi WA ke ' + built.chosen.nama_pic + ' tercatat (' + res.confirmed_count + ' resi)!', 'success');
+        await loadDashboard(true);
       } catch (e) {
-        hideLoader();
-        showToast(e.message, 'error');
+        showToast('WA terbuka, namun log gagal tercatat: ' + e.message, 'error');
       }
     }
 

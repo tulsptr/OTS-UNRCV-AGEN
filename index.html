@@ -4,11 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>UN-Rcv Retail — Monitoring Un-Receiving JNE</title>
+  <script>
+    (function() {
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        if (sp.get('pdf')) document.documentElement.classList.add('is-pdf-mode');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
   <style>
+    html.is-pdf-mode #view-login,
+    html.is-pdf-mode #view-app,
+    html.is-pdf-mode #mobile-bottom-nav { display: none !important; }
+    html.is-pdf-mode #view-public-pdf { display: block !important; }
     :root {
       --bg-canvas: #E8EFEC;
       --bg-surface: #FFFFFF;
@@ -676,7 +688,6 @@
         <button type="button" class="btn btn-pine btn-sm" onclick="window.print()">
           <i data-lucide="printer" style="width:14px;height:14px;"></i> Cetak / Simpan sebagai PDF
         </button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openPortalFromPdfView()">Buka Dashboard Interaktif →</button>
       </div>
     </div>
     <div id="public-pdf-body"></div>
@@ -1805,9 +1816,20 @@
       var s = String(v === undefined || v === null ? '' : v).trim();
       if (!s || s === '-') return '-';
       var m = s.match(/^(\d{4})[\-\/](\d{1,2})[\-\/](\d{1,2})(?:[T\s]+(\d{1,2}:\d{2}))?/);
-      if (!m) return s;
-      var base = formatDateShortId(m[1] + '-' + m[2] + '-' + m[3]);
-      return m[4] ? (base + ' ' + m[4]) : base;
+      if (m) {
+        var base = formatDateShortId(m[1] + '-' + m[2] + '-' + m[3]);
+        return m[4] ? (base + ' ' + m[4]) : base;
+      }
+      var dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        var dd = dt.getDate() < 10 ? ('0' + dt.getDate()) : String(dt.getDate());
+        var mo = MONTHS_ID_SHORT[dt.getMonth()] || '';
+        var yy = String(dt.getFullYear()).slice(2);
+        var hh = dt.getHours() < 10 ? ('0' + dt.getHours()) : String(dt.getHours());
+        var mm = dt.getMinutes() < 10 ? ('0' + dt.getMinutes()) : String(dt.getMinutes());
+        return dd + ' ' + mo + ' ' + yy + ' ' + hh + ':' + mm;
+      }
+      return s;
     }
 
     function normalizeDrivePhotoPreviewUrl(rawUrl) {
@@ -2099,16 +2121,6 @@
       }
       dd.innerHTML = html;
       dd.classList.remove('hidden');
-    }
-
-    async function openPortalFromPdfView() {
-      var pid = App.publicPdfParentId;
-      document.getElementById('view-public-pdf').classList.add('hidden');
-      document.getElementById('view-login').classList.remove('hidden');
-      if (pid) {
-        document.getElementById('input-access-id').value = pid;
-        await performUnifiedLogin(pid);
-      }
     }
 
     document.addEventListener('DOMContentLoaded', async function() {
